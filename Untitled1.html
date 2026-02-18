@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>青岛渔火 | 数字化综合保护系统 V5</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;900&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --sea: #010409; --cyan: #22d3ee; }
+        body { font-family: 'Noto Serif SC', serif; background: var(--sea); color: #e6edf3; scroll-behavior: smooth; overflow-x: hidden; }
+        #particles-js { position: fixed; inset: 0; z-index: -1; }
+        
+        /* 玻璃面板 */
+        .glass { background: rgba(13, 17, 23, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .glass:hover { border-color: var(--cyan); box-shadow: 0 0 30px rgba(34, 211, 238, 0.15); }
+
+        /* 弹窗层级 */
+        #modal { position: fixed; inset: 0; z-index: 200; background: rgba(1, 4, 9, 0.98); display: none; opacity: 0; transition: 0.5s ease; }
+        #modal.active { display: flex; opacity: 1; }
+
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar { width: 0; }
+        
+        /* 导航动画 */
+        .nav-item::after { content: ''; display: block; width: 0; height: 1px; background: var(--cyan); transition: 0.3s; }
+        .nav-item:hover::after { width: 100%; }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <audio id="bg-ambient" loop><source src=""></audio>
+    <audio id="sfx-click"><source src=""></audio>
+    <audio id="dialect-voice"><source src=""></audio>
+
+    <div id="modal" class="items-center justify-center p-6 backdrop-blur-3xl">
+        <div class="max-w-6xl w-full glass p-10 md:p-16 rounded-[4rem] relative flex flex-col md:flex-row gap-12 items-center">
+            <button onclick="closeModal()" class="absolute top-10 right-10 text-cyan-400"><i data-lucide="x-circle" size="40"></i></button>
+            <div class="w-full md:w-1/2 aspect-square rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl">
+                <img id="m-img" src="" class="w-full h-full object-cover">
+            </div>
+            <div class="w-full md:w-1/2 space-y-6 text-left">
+                <span id="m-tag" class="text-xs font-mono text-cyan-400 tracking-[0.5em] block">ARCHIVE_SYNC_OK</span>
+                <h3 id="m-title" class="text-5xl font-black italic tracking-tighter"></h3>
+                <p id="m-desc" class="text-lg text-white/50 leading-loose"></p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed w-full z-50 p-8 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent">
+    <div class="flex items-center gap-3 font-black tracking-widest text-cyan-400 font-mono">
+        <i data-lucide="layout-grid"></i> FISHER_FIRE_OS
+    </div>
+    <div class="hidden md:flex gap-10 text-[10px] uppercase tracking-[0.3em] font-mono">
+        <a href="javascript:void(0)" onclick="scrollToSec('#home')" class="nav-link">01/首 页</a>
+        <a href="javascript:void(0)" onclick="scrollToSec('#map')" class="nav-link">02/实时地图</a>
+        <a href="javascript:void(0)" onclick="scrollToSec('#gallery')" class="nav-link">03/影像档案</a>
+        <a href="javascript:void(0)" onclick="scrollToSec('#game')" class="nav-link">04/交互实验室</a>
+    </div>
+</nav>
+
+<section id="home" class="h-screen flex flex-col items-center justify-center text-center px-4 relative">
+    <div class="relative z-10">
+        <h2 class="text-cyan-400 font-mono tracking-[1em] text-[10px] mb-8 opacity-60">DIGITAL PRESERVATION PROTOCOL</h2>
+        <h1 class="text-8xl md:text-[12rem] font-black mb-10 tracking-tighter italic leading-none">山海<span class="text-transparent" style="-webkit-text-stroke: 1px #22d3ee;">渔韵</span></h1>
+        <button onclick="bootSystem()" class="px-16 py-6 glass-panel rounded-full hover:border-cyan-400 transition-all font-bold tracking-[0.8em] text-xs uppercase group">
+            开始探索 <i data-lucide="compass" class="inline-block group-hover:rotate-180 transition-transform"></i>
+        </button>
+    </div>
+</section>
+
+    <section id="map" class="py-40 px-10 max-w-[1600px] mx-auto">
+        <div class="mb-20 text-center"><span class="text-cyan-400 font-mono text-xs uppercase">[ Sector 01: GIS_Mapping ]</span><h2 class="text-6xl font-black italic mt-4">地理信息实时解构</h2></div>
+        
+        <div class="glass aspect-[21/9] rounded-[5rem] relative overflow-hidden group shadow-2xl border border-white/5">
+            <img src="https://images.unsplash.com/photo-1439405326854-014607f694d7?auto=format&fit=crop&w=1920" class="w-full h-full object-cover opacity-10 grayscale group-hover:scale-110 transition-transform duration-[10s]">
+            
+            <div class="absolute cursor-pointer group/pin" style="left: 88%; top: 18%;" onclick="openModal('田横岛', '坐标：36°25\'N, 120°57\'E。这里是祭海文化的发源地。', '81eda05e42bd0d9bfe181ff4f50e57b1.png')">
+                <div class="relative flex items-center justify-center"><div class="absolute inset-0 bg-cyan-400 rounded-full animate-ping opacity-40"></div><i data-lucide="crosshair" class="text-cyan-400"></i></div>
+            </div>
+            <div class="absolute cursor-pointer" style="left: 68%; top: 48%;" onclick="openModal('青山村', '坐标：36°08\'N, 120°41\'E。红瓦绿树，背山面海。', '9066dc88eee0c38c8521ab6c86af3efa.png')">
+                <div class="relative flex items-center justify-center"><div class="absolute inset-0 bg-cyan-400 rounded-full animate-ping opacity-40"></div><i data-lucide="target" class="text-cyan-400"></i></div>
+            </div>
+            <div class="absolute cursor-pointer" style="left: 55%; top: 58%;" onclick="openModal('沙子口', '坐标：36°06\'N, 120°32\'E。崂山门户，重要的海产品集散地。', 'de7645d1f28b04f1bf61f7fee5373f62.png')">
+                <div class="relative flex items-center justify-center"><div class="absolute inset-0 bg-cyan-400 rounded-full animate-ping opacity-40"></div><i data-lucide="map-pin" class="text-cyan-400"></i></div>
+            </div>
+            <div class="absolute cursor-pointer" style="left: 28%; top: 78%;" onclick="openModal('积米崖', '坐标：35°56\'N, 120°09\'E。西海岸的核心深水渔港。', '117f6f14d4fc0a7d41f7e0068938bd70.png')">
+                <div class="relative flex items-center justify-center"><div class="absolute inset-0 bg-cyan-400 rounded-full animate-ping opacity-40"></div><i data-lucide="anchor" class="text-cyan-400"></i></div>
+            </div>
+            <div class="absolute cursor-pointer" style="left: 20%; top: 45%;" onclick="openModal('营海', '坐标：36°13\'N, 120°04\'E。胶州湾畔的特色渔村。', '41cb1d924a3cd0e1295d4e8f4f8860a4.png')">
+                <div class="relative flex items-center justify-center"><div class="absolute inset-0 bg-white/20 rounded-full animate-ping opacity-40"></div><i data-lucide="waves" class="text-white"></i></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="archive" class="py-32 px-10 max-w-7xl mx-auto">
+        <h2 class="text-5xl font-black mb-20 text-right italic">数字化档案 · 影像库</h2>
+        <div class="grid md:grid-cols-3 gap-10">
+            <div class="glass p-8 rounded-[3rem] group cursor-pointer" onclick="openModal('祭海大饽饽', '田横岛祭海节的灵魂，捏制的龙型、凤型面塑载体。', 'de7645d1f28b04f1bf61f7fee5373f62.png')">
+                <div class="h-64 overflow-hidden rounded-3xl mb-8 border border-white/10">
+                    <img src="de7645d1f28b04f1bf61f7fee5373f62.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                </div>
+                <h3 class="text-2xl font-bold italic tracking-tighter">田横祭海面塑</h3>
+            </div>
+            <div class="glass p-8 rounded-[3rem] group cursor-pointer" onclick="openModal('鲁即系列渔船', '田横岛核心捕捞力量，通过数字化扫描记录了其木质结构。', '8397d5254bd23198051602e3d40b7368.png')">
+                <div class="h-64 overflow-hidden rounded-3xl mb-8 border border-white/10">
+                    <img src="8397d5254bd23198051602e3d40b7368.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                </div>
+                <h3 class="text-2xl font-bold italic tracking-tighter">传统捕捞船舶</h3>
+            </div>
+            <div class="glass p-8 rounded-[3rem] group cursor-pointer" onclick="openModal('手工织网技艺', '青山村渔民熟练编织与修复渔网。数字化手段：动作轨迹捕捉。', 'f30ac3cdd55f7f63c208edd146f6ded0.png')">
+                <div class="h-64 overflow-hidden rounded-3xl mb-8 border border-white/10">
+                    <img src="f30ac3cdd55f7f63c208edd146f6ded0.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                </div>
+                <h3 class="text-2xl font-bold italic tracking-tighter">手工织网工艺</h3>
+            </div>
+        </div>
+    </section>
+
+    <section id="labs" class="py-40 px-10 text-center">
+        <div class="max-w-4xl mx-auto glass p-20 rounded-[6rem] relative overflow-hidden">
+            <h2 class="text-4xl font-black mb-16 italic uppercase tracking-widest">Dialect Labs / 方言解码</h2>
+            <button onclick="playDialect()" class="w-24 h-24 bg-cyan-400 rounded-full flex items-center justify-center mx-auto mb-12 shadow-[0_0_50px_rgba(34,211,238,0.5)] active:scale-95 transition group">
+                <i data-lucide="mic-2" class="text-black group-hover:scale-110 transition" size="48"></i>
+            </button>
+            <div id="wave-container" class="flex justify-center h-12 gap-1 mb-8">
+                </div>
+            <p id="d-text" class="text-4xl font-bold tracking-[0.5em] italic">“ 真 稀 罕 人 ！”</p>
+        </div>
+    </section>
+
+    <section id="gallery" class="py-40 px-10 bg-black/40">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-20 border-b border-white/10 pb-10">
+            <div>
+                <span class="text-cyan-400 font-mono text-xs uppercase tracking-[0.5em]">[ Archive_Visual_Storage ]</span>
+                <h2 class="text-6xl font-black italic mt-4">数字化影像库</h2>
+            </div>
+            <p class="text-white/30 text-sm font-mono uppercase">Total Assets: 08 / Mode: Full Resolution</p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="glass overflow-hidden rounded-2xl aspect-[3/4] group cursor-zoom-in" onclick="openModal('田横祭海节', '实拍祭海节现场大屏。', '81eda05e42bd0d9bfe181ff4f50e57b1.png')">
+                <img src="81eda05e42bd0d9bfe181ff4f50e57b1.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+            </div>
+            <div class="glass overflow-hidden rounded-2xl aspect-square group cursor-zoom-in" onclick="openModal('龙型面塑', '祭海大饽饽细节展示。', 'de7645d1f28b04f1bf61f7fee5373f62.png')">
+                <img src="de7645d1f28b04f1bf61f7fee5373f62.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+            </div>
+            <div class="glass overflow-hidden rounded-2xl aspect-[3/4] group cursor-zoom-in" onclick="openModal('鲁即系列渔船', '码头停靠的现代化捕捞船只。', '8397d5254bd23198051602e3d40b7368.png')">
+                <img src="8397d5254bd23198051602e3d40b7368.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+            </div>
+            <div class="glass overflow-hidden rounded-2xl aspect-square group cursor-zoom-in" onclick="openModal('手工织网', '渔民在岸边修补渔网。', 'f30ac3cdd55f7f63c208edd146f6ded0.png')">
+                <img src="f30ac3cdd55f7f63c208edd146f6ded0.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+            </div>
+            <div class="glass overflow-hidden rounded-2xl aspect-[16/9] col-span-2 group cursor-zoom-in" onclick="openModal('青山渔村', '红瓦绿树的标志性全景。', '9066dc88eee0c38c8521ab6c86af3efa.png')">
+                <img src="9066dc88eee0c38c8521ab6c86af3efa.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+            </div>
+             <div class="glass overflow-hidden rounded-2xl aspect-square group cursor-zoom-in" onclick="openModal('渔港码头', '收网归来的繁忙景象。', '153db808052d77dde12eb14d3aeb606b.png')">
+                <img src="153db808052d77dde12eb14d3aeb606b.png" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+            </div>
+        </div>
+    </div>
+    
+    <section id="game" class="py-32 px-10 text-center bg-black/20">
+    <div class="max-w-2xl mx-auto glass-panel p-12 rounded-[4rem] border-t-2 border-cyan-400/20">
+        <h3 class="text-3xl font-bold mb-4 italic uppercase tracking-tighter">渔获大作战 / Fishing Game</h3>
+        
+        <div class="flex justify-between font-mono text-cyan-400 mb-6 px-4">
+            <div id="game-timer" class="text-xl">TIME: 60s</div>
+            <div id="game-score" class="text-xl">SCORE: 0</div>
+        </div>
+
+        <div id="game-screen" class="aspect-video bg-slate-900/50 rounded-3xl relative overflow-hidden border border-white/10 cursor-crosshair shadow-inner">
+            <div id="start-overlay" class="absolute inset-0 bg-black/80 z-20 flex flex-col items-center justify-center">
+                <p class="mb-6 text-white/60 tracking-widest text-sm">一分钟内捕获随机浮现的鱼群</p>
+                <button onclick="initGame()" class="px-10 py-3 bg-cyan-400 text-black font-black rounded-full hover:scale-110 transition uppercase text-xs">开始捕捞任务</button>
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+
+
+    <footer class="py-20 text-center opacity-20 font-mono text-[10px] tracking-[0.8em]">
+        QINGDAO FISHERMAN CULTURE SPACE DIGITALIZATION PROJECT © 2026
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. 初始化粒子 (背景海浪特效：设置悬浮互动)
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 100 },
+                "color": { "value": "#22d3ee" },
+                "opacity": { "value": 0.3 },
+                "size": { "value": 3 },
+                "line_linked": { "enable": true, "distance": 150, "color": "#22d3ee", "opacity": 0.1 },
+                "move": { "enable": true, "speed": 1.5 }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": {
+                    "onhover": { "enable": true, "mode": "bubble" }, // 鼠标悬浮海浪气泡特效
+                    "onclick": { "enable": true, "mode": "push" }
+                },
+                "modes": { "bubble": { "distance": 200, "size": 6, "duration": 2 } }
+            }
+        });
+
+        // 2. 详情模态框逻辑 (确保图片链接正确)
+        function openModal(title, desc, img) {
+            playSfx();
+            document.getElementById('m-title').innerText = title;
+            document.getElementById('m-desc').innerText = desc;
+            document.getElementById('m-img').src = img;
+            document.getElementById('modal').classList.add('active');
+        }
+        function closeModal() { document.getElementById('modal').classList.remove('active'); }
+
+        // 3. 系统初始化逻辑
+        function bootSystem() {
+            document.getElementById('bg-ambient').play();
+            document.getElementById('bg-ambient').volume = 0.2;
+            gsap.to(window, {scrollTo: "#map", duration: 2, ease: "power4.inOut"});
+        }
+
+        function playSfx() { document.getElementById('sfx-click').currentTime = 0; document.getElementById('sfx-click').play(); }
+
+        // 4. 方言播放可视化逻辑 (修正声音)
+        function playDialect() {
+            const audio = document.getElementById('dialect-voice');
+            audio.currentTime = 0;
+            audio.play().catch(e => console.log("互动触发"));
+            
+            const container = document.getElementById('wave-container');
+            container.innerHTML = '';
+            for(let i=0; i<25; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'w-1 bg-cyan-400 rounded-full transition-all duration-300';
+                bar.style.height = `${Math.random() * 100}%`;
+                container.appendChild(bar);
+            }
+            const timer = setInterval(() => {
+                document.querySelectorAll('#wave-container div').forEach(b => {
+                    b.style.height = `${Math.random() * 100}%`;
+                });
+            }, 100);
+            setTimeout(() => clearInterval(timer), 2000);
+        }
+
+        // 5. 简单的互动小游戏逻辑
+        let gameActive = false;
+let score = 0;
+let timeLeft = 60;
+let gameTimer;
+let spawnTimer;
+
+// 初始化并开始游戏
+function initGame() {
+    const screen = document.getElementById('game-screen');
+    document.getElementById('start-overlay').classList.add('hidden');
+    
+    // 重置数据
+    score = 0;
+    timeLeft = 60;
+    gameActive = true;
+    updateGameUI();
+    
+    // 开启主计时器
+    gameTimer = setInterval(() => {
+        timeLeft--;
+        updateGameUI();
+        if (timeLeft <= 0) endGame();
+    }, 1000);
+
+    // 开启鱼群生成循环
+    startSpawning();
+}
+
+function startSpawning() {
+    if (!gameActive) return;
+    
+    // 随机生成下一条鱼的间隔 (400ms - 1200ms)
+    let nextSpawn = Math.random() * 800 + 400;
+    
+    spawnTimer = setTimeout(() => {
+        createFish();
+        startSpawning();
+    }, nextSpawn);
+}
+
+function createFish() {
+    if (!gameActive) return;
+    
+    const screen = document.getElementById('game-screen');
+    const fish = document.createElement('div');
+    
+    // 随机设置鱼的大小和位置
+    const size = Math.random() * 20 + 20;
+    fish.className = 'absolute cursor-pointer flex items-center justify-center transition-opacity duration-300';
+    fish.style.left = Math.random() * 85 + 5 + '%'; // 避开边界
+    fish.style.top = Math.random() * 80 + 10 + '%';
+    
+    // 鱼的图标
+    fish.innerHTML = `<i data-lucide="fish" class="text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]" style="width:${size}px; height:${size}px;"></i>`;
+    screen.appendChild(fish);
+    lucide.createIcons(); // 刷新图标渲染
+
+    // 捕获成功判定
+    fish.onclick = (e) => {
+        if (!gameActive) return;
+        e.stopPropagation();
+        score++;
+        updateGameUI();
+        
+        // 捕获反馈动画
+        fish.innerHTML = `<i data-lucide="sparkles" class="text-white"></i>`;
+        lucide.createIcons();
+        setTimeout(() => fish.remove(), 100);
+    };
+
+    // 2秒后如果没被抓到则消失
+    setTimeout(() => {
+        if (fish.parentNode === screen) {
+            fish.style.opacity = '0';
+            setTimeout(() => { if (fish.parentNode) fish.remove(); }, 300);
+        }
+    }, 2000);
+}
+
+function updateGameUI() {
+    document.getElementById('game-timer').innerText = `TIME: ${timeLeft}s`;
+    document.getElementById('game-score').innerText = `SCORE: ${score}`;
+}
+
+function endGame() {
+    gameActive = false;
+    clearInterval(gameTimer);
+    clearTimeout(spawnTimer);
+    
+    const overlay = document.getElementById('start-overlay');
+    overlay.classList.remove('hidden');
+    overlay.innerHTML = `
+        <h4 class="text-4xl font-black text-cyan-400 mb-2 italic">捕捞结束</h4>
+        <p class="text-white/60 mb-8 font-mono">本次捕获鱼群总量: ${score}</p>
+        <button onclick="initGame()" class="px-10 py-3 bg-white text-black font-black rounded-full hover:bg-cyan-400 transition uppercase text-xs">再次挑战</button>
+    `;
+}
+    </script>
+</body>
+</html>
